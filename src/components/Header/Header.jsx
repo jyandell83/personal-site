@@ -1,6 +1,20 @@
 import "./Header.css";
 
-const Header = () => {
+const homeLinks = [
+  { label: "Projects", href: "#projects" },
+  { label: "Experience", href: "#experience" },
+  { label: "Contact", href: "#contact" },
+  { label: "Blog", href: "/blog" },
+];
+
+const blogLinks = [
+  { label: "Home", href: "/" },
+  { label: "Blog", href: "/blog" },
+];
+
+const Header = ({ page = "home" }) => {
+  const links = page === "blog" ? blogLinks : homeLinks;
+
   return (
     <header className="site-header">
       <nav className="site-nav" aria-label="Primary navigation">
@@ -9,18 +23,18 @@ const Header = () => {
         </a>
 
         <ul className="nav-links">
-          <li>
-            <a href="/#projects">Projects</a>
-          </li>
-
-          <li>
-            <a href="/#experience">Experience</a>
-          </li>
-
-          <li>
-            <a href="/#contact">Contact</a>
-          </li>
-          <a href="/blog">Blog</a>
+          {links.map(({ label, href }) => (
+            <li key={href}>
+              <a
+                href={href}
+                aria-current={
+                  page === "blog" && href === "/blog" ? "page" : undefined
+                }
+              >
+                {label}
+              </a>
+            </li>
+          ))}
         </ul>
       </nav>
     </header>
