@@ -20,6 +20,7 @@ const Header = () => {
           <li>
             <a href="#contact">Contact</a>
           </li>
+          <a href="/blog">Blog</a>
         </ul>
       </nav>
     </header>
