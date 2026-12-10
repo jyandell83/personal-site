@@ -1,9 +1,11 @@
 ---
 title: "I wanted a blog."
 description: "Migrating my portfolio to Astro"
-pubDate: "Dec 09 2026"
-draft: true
-heroImage: "../../assets/blog-placeholder-1.jpg"
+pubDate: "Dec 10 2026"
+draft: false
+heroImage: "../../assets/ham.jpg"
+heroImageAlt: "Ham the chimpanzee strapped into his Mercury flight couch, 1961."
+heroCaption: "Ham, NASA's first astrochimp, questioning how he got here (1961). Photo: NASA"
 ---
 
 ## Why switch at all?
@@ -35,15 +37,64 @@ I wanted this blog to be included as a subsection of my portfolio. The stages of
 
 ## Mission complications.
 
-- Node versions
-- Nav links
-- @ alias
-- Build failures (MDX)
+### Node versions
+
+**Problem:** Astro 7 requires Node `v22.23.4` or newer. Running `npm run dev` threw:
+
+```
+Node.js v22.5.0 is not supported by Astro! Please upgrade Node.js to a supported version: ">=22.23.4"
+```
+
+**Solution:** Updating was as simple as `nvm install 22` and `nvm alias default 22`. I also added an `engines` field to `package.json` so Vercel builds with the right version:
+
+```json
+"engines": {
+  "node": ">=22.23.4"
+}
+```
+
+### Nav links
+
+**Problem:** My old site used anchor links like `#projects`, which did nothing when clicked from the blog page.
+
+**Solution:** Adding a leading slash (`/#projects`) got readers unstuck, but landing on the homepage and watching it scroll felt odd. For now, the header takes a `page` prop and shows a simpler set of links on blog pages:
+
+```jsx
+const blogLinks = [
+  { label: "Home", href: "/" },
+  { label: "Blog", href: "/blog" },
+];
+
+const Header = ({ page = "home" }) => {
+  const links = page === "blog" ? blogLinks : homeLinks;
+  // ...
+};
+```
+
+### @ alias
+
+**Problem:** My old site used an `@` alias for imports, which disappeared when I deleted the old Vite config.
+
+**Solution:** At this point I realized I had left `tsconfig.json` behind in the starter project. After copying it over, I added this snippet to restore the alias:
+
+```json
+"compilerOptions": {
+  "paths": {
+    "@/*": ["./src/*"]
+  }
+}
+```
+
+**Bonus:** I forgot I was in the temporary project at this point and went in circles trying to figure out why my whole site reverted to the default when I was running `npm run build` and `npm run preview`. Doh!
+
+### Failure to launch
+
+At this point I thought I was cleared for takeoff, but one last build error sent me back into the code. The starter blog includes a "Using MDX" post that I had kept as a reference, hidden behind a `draft: true` flag so it only shows up in development. The catch: it imported a component I had already deleted, and Astro compiles drafts even though it hides them, so the build failed. Swapping that component for a small React `DemoButton` and using `<DemoButton client:load />` in the MDX file quickly took care of the issue.
 
 ## Where am I now?
 
-After wiping my brow and patting myself on the back, I looked back on a relatively painless migration process. My portfolio site now contains a simple blog that is easy to post to and maintain with minimal effort. I can use Markdown in posts and keep them hidden as rough drafts as I work on them. The blog has an RSS feed, real link previews, and a much smaller JS bundle.
+After wiping my brow and patting myself on the back, I looked back on a mostly painless migration process. My portfolio site now contains a simple blog that is easy to post to and maintain with minimal effort. I can use Markdown in posts and keep them hidden as rough drafts as I work on them. The blog has an RSS feed, real link previews, and a much smaller JS bundle.
 
-The whole thing took a few hours, and any issues that came up were resolved quickly by referencing the Astro docs.
+The whole thing took a few hours, and any turbulence was nothing the Astro docs (and some trial and error) couldn't fix.
 
 Keep your eyes to the sky for future posts on tech, books, life, or whatever strikes my fancy. Signing off for now.
